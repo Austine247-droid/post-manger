@@ -76,19 +76,29 @@ export const App = () => {
 
   const handleUpdate = async (id: number, title: string, body: string) => {
     try {
-      // 1 Send PUT request to update the post on the server
+      // 1 Send a PUT request to the API to update the existing post
+      // - We include the `id` in the URL so the server knows which post to update
+      // - The request body contains the new `title` and `body` values
+
       const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-        method: 'PUT',
+        method: 'PUT', // PUT = update an existing resource
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, title, body }),
       })
 
+      // 2 Parse the updated post returned by the server into a JS object
       const updatedPost = await res.json()
 
-      // 2 Update local state so the UI immediately reflects the changes
+      // 3 Update local state so the UI reflects the new changes immediately
+      // - We loop over existing posts (prevPosts)
+      // - If the post ID matches the updated one, replace it with `updatedPost`
+      // - Otherwise, leave the post unchanged
       setPost(prevPosts => prevPosts.map(post => (post.id === id ? updatedPost : post)))
+
+      // 4 Update the editing state so the form reflects the latest post being edited
       setEditingPost({ id, title, body })
     } catch (error) {
+      // 5️⃣ Handle any errors that occur (network issues, bad response, etc.)
       console.error('Failed to update post:', error)
     }
   }
